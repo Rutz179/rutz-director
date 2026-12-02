@@ -1,0 +1,193 @@
+{
+  "RutzDirector": {
+    "Control": {
+      "Open": "Tactics View Director",
+      "PlayerOpen": "Character Emote Bubbles"
+    },
+    "Settings": {
+      "AllowPlayerEmotes": {
+        "Name": "Allow players to send emote bubbles",
+        "Hint": "When enabled, players also get the emote button and compact bubble panel for tokens they own in 3D Tactics View."
+      },
+      "AutoOpenOnSync": {
+        "Name": "Auto-open Tactics View on synced cue",
+        "Hint": "Automatically opens Tactics View for players currently on the 2D canvas when the GM plays a synced cutscene."
+      },
+      "DefaultRestore": {
+        "Name": "Restore camera after cutscene by default",
+        "Hint": "Initial state for the 'Restore camera' checkbox in the Director dock."
+      }
+    },
+    "UI": {
+      "Title": "Rutz Director",
+      "PlayerTitle": "Emote Bubbles",
+      "TargetLabel": "Target",
+      "PlayerTargetLabel": "Character",
+      "NoToken": "No Token selected (select or target a token)",
+      "NoOwnedToken": "No owned character token found on this scene",
+      "TabCinematics": "Cinematics",
+      "TabSocial": "Emotes & Loot",
+      "TextSmaller": "Smaller text",
+      "TextBigger": "Bigger text",
+      "TabAuto": "Auto",
+      "AutoOn": "Play cinematics on dice rolls",
+      "AutoNeedsStage": "Needs Cinematic Stage (crit cut-ins) turned on",
+      "AutoNat20": "On a natural 20",
+      "AutoCritHit": "When hit by a critical",
+      "AutoChance": "Chance",
+      "AutoOff": "Off",
+      "AutoAttacks": "Attacks only",
+      "AutoAllRolls": "All rolls",
+      "AutoNpc": "NPC rolls too",
+      "AutoPool": "One of these, at random",
+      "AutoHint": "Only while the Tactics View is open · not for secret rolls · 12 s rest after one",
+      "CustomTitlePlaceholder": "Optional banner title (defaults to token name)",
+      "CustomSubPlaceholder": "Optional subtitle (e.g. Calamity Descends)",
+      "SyncPlayers": "Sync all players",
+      "SyncAll": "Broadcast to others",
+      "TakeoverCam": "Take over camera",
+      "RestoreCam": "Restore camera",
+      "AutoOpen": "Auto-open player view",
+      "LinkMount": "Link Rideable mount",
+      "TuningHeading": "Framing Adjustments",
+      "TuningReset": "Reset",
+      "TuneZoom": "Zoom Scale",
+      "TunePitch": "Pitch Offset",
+      "TuneLetterbox": "Letterbox",
+      "GroupFeatured": "Featured & Loot",
+      "GroupCombat": "Combat & Fantasy FX",
+      "GroupTour": "Tours & Comedy",
+      "EmotesHeading": "Head Emote Bubbles (No camera lock)",
+      "EmoteTextPlaceholder": "Optional speech bubble text",
+      "EmoteImgPlaceholder": "Optional image meme path / URL",
+      "PickImage": "Pick",
+      "SendEmote": "Pop Bubble / Meme",
+      "LootHeading": "Item Get Reveal (Zelda-style showcase)",
+      "LootFromActorPlaceholder": "Pick from selected actor's inventory...",
+      "LootNamePlaceholder": "Item name",
+      "LootSubPlaceholder": "Subtitle / description (optional)",
+      "LootImgPlaceholder": "Item icon path",
+      "PlayLoot": "Play Item Get Animation",
+      "Stop": "Stop & Reset Camera",
+      "CopyMacro": "Copy Last Macro",
+      "MacroCopied": "Macro copied to clipboard.",
+      "WarnNeedToken": "Select or target at least 1 token first.",
+      "WarnNoOwnedToken": "No token owned by you was found on this scene.",
+      "WarnNeedEmoteContent": "Enter bubble text or pick an image first.",
+      "WarnGmOnly": "Only the GM can run cinematics or stop cues.",
+      "WarnPlayerEmoteDisabled": "Player emote bubbles are disabled by the GM.",
+      "WarnNoScene": "No active ready scene found.",
+      "WarnRutzMissing": "rutz-diorama API not found. Make sure Rutz Tactics View is enabled.",
+      "WarnNoPreset": "Preset not found: {id}",
+      "RarityCommon": "Quality: Common (white)",
+      "RarityUncommon": "Quality: Uncommon (green)",
+      "RarityRare": "Quality: Rare (blue)",
+      "RarityVeryRare": "Quality: Epic (purple)",
+      "RarityLegendary": "Quality: Legendary (gold)"
+    },
+    "Emote": {
+      "Alert": "Alert",
+      "Question": "Huh?",
+      "Anger": "Angry",
+      "Love": "Love",
+      "Doom": "Gloom",
+      "Sparkle": "Sparkle",
+      "Sleep": "Sleepy",
+      "Shock": "Shock"
+    },
+    "Preset": {
+      "BossEntrance": {
+        "Name": "Boss Entrance",
+        "Desc": "Letterbox + silhouette slam + banner"
+      },
+      "ItemGet": {
+        "Name": "Item Get!",
+        "Desc": "Rotating sunburst icon + rarity frame"
+      },
+      "HeroOrbit": {
+        "Name": "Hero Orbit",
+        "Desc": "Dynamic tilt-shift + 160° orbit"
+      },
+      "SummonRise": {
+        "Name": "Summon Rise",
+        "Desc": "Fade-in subterranean rise + glow"
+      },
+      "HeavyStrike": {
+        "Name": "Heavy Strike",
+        "Desc": "Snap zoom + hit-flash tremor + CRIT"
+      },
+      "DragonRoar": {
+        "Name": "Dragon Roar",
+        "Desc": "Shockwave shake + crowd hops & !"
+      },
+      "TimestopSlash": {
+        "Name": "Timestop Slash",
+        "Desc": "B&W freeze frame + crimson slash"
+      },
+      "ShadowBlink": {
+        "Name": "Shadow Blink",
+        "Desc": "Spirit outline + teleport flicker"
+      },
+      "HolyAscension": {
+        "Name": "Holy Ascension",
+        "Desc": "Starfall + golden levitation aura"
+      },
+      "CataclysmStorm": {
+        "Name": "Cataclysm Storm",
+        "Desc": "Lightning bolts + embers + crimson look"
+      },
+      "SceneFlyover": {
+        "Name": "Scene Flyover",
+        "Desc": "No token needed · Full-map overview"
+      },
+      "PartyRollcall": {
+        "Name": "Party Roll-Call",
+        "Desc": "No token needed · Squad spotlight tour"
+      },
+      "DramaticZoom": {
+        "Name": "Duel Cutaway",
+        "Desc": "Fast cut between token and target"
+      },
+      "ComicFall": {
+        "Name": "Comic Fall",
+        "Desc": "Skull bubble + 3D tip-over & pop-up"
+      }
+    },
+    "Rarity": {
+      "Common": "Common",
+      "Uncommon": "Uncommon",
+      "Rare": "Rare",
+      "VeryRare": "Epic",
+      "Legendary": "Legendary"
+    },
+    "Loot": {
+      "Tag": "{rarity} item obtained",
+      "Mystery": "Mysterious relic",
+      "DefaultName": "Astral Holy Sword",
+      "DefaultSubtitle": "Legendary weapon · Shimmering light",
+      "Obtained": "{type} · Obtained"
+    },
+    "Text": {
+      "Unnamed": "Unnamed",
+      "Party": "Party",
+      "Carrying": "carrying: {names}",
+      "Riding": "riding: {name}"
+    },
+    "Banner": {
+      "BossEntrance": "DREAD DESCENDS",
+      "ItemGet": "Chest opened · Added to the pack",
+      "HeroOrbit": "SPOTLIGHT",
+      "RoarTitle": "{name} · Terrifying Roar",
+      "TimestopCaption": "{name} — Time-stop Slash",
+      "HolyAscension": "HOLY AWAKENING",
+      "CataclysmTitle": "{name} · Cataclysm",
+      "Cataclysm": "Cataclysm Storm",
+      "ComicFall": "Oof!!",
+      "RollCall": "Roll call",
+      "PartyReady": "Party assembled",
+      "SceneOverview": "Battlefield",
+      "Focus": "LOCKED ON",
+      "Standoff": "FATED DUEL"
+    }
+  }
+}

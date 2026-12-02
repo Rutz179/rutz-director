@@ -1,0 +1,193 @@
+{
+  "RutzDirector": {
+    "Control": {
+      "Open": "战术视角导演演出台",
+      "PlayerOpen": "角色头顶表情包"
+    },
+    "Settings": {
+      "AllowPlayerEmotes": {
+        "Name": "允许玩家使用头顶表情包",
+        "Hint": "开启后，玩家也能看到打板按钮并用自己的角色在 3D 战术视图里发送头顶气泡表情。"
+      },
+      "AutoOpenOnSync": {
+        "Name": "接收全员演出时自动打开战术视图",
+        "Hint": "当 GM 触发同步演出且玩家处于 2D 画布时，自动打开战术视图以观看 3D 演出。"
+      },
+      "DefaultRestore": {
+        "Name": "默认演完复位镜头",
+        "Hint": "在导演面板里作为“演完复位镜头”勾选框的初始状态。"
+      }
+    },
+    "UI": {
+      "Title": "战术视角导演台",
+      "PlayerTitle": "角色表情包",
+      "TargetLabel": "当前对象",
+      "PlayerTargetLabel": "当前角色",
+      "NoToken": "未选中 Token（先在画布点选角色或标靶）",
+      "NoOwnedToken": "当前场景没有你控制的角色 Token",
+      "TabCinematics": "镜头大片",
+      "TabSocial": "表情与发宝",
+      "TextSmaller": "缩小文字",
+      "TextBigger": "放大文字",
+      "TabAuto": "自动",
+      "AutoOn": "随骰子自动演出",
+      "AutoNeedsStage": "需启用 Cinematic Stage（暴击插画）才会生效",
+      "AutoNat20": "掷出 20 时",
+      "AutoCritHit": "受到暴击时",
+      "AutoChance": "概率",
+      "AutoOff": "关",
+      "AutoAttacks": "仅攻击",
+      "AutoAllRolls": "所有检定",
+      "AutoNpc": "包括 NPC 掷骰",
+      "AutoPool": "从中随机选一个",
+      "AutoHint": "仅在战术视图打开时 · 不含暗骰 · 触发后休息 12 秒",
+      "CustomTitlePlaceholder": "可选：自定义名牌/字幕标题（留空用角色名）",
+      "CustomSubPlaceholder": "可选：副标题（如：苍穹灾厄降临）",
+      "SyncPlayers": "同步全体玩家",
+      "SyncAll": "同步给其他人",
+      "TakeoverCam": "接管镜头(切镜锁定)",
+      "RestoreCam": "演完复位镜头",
+      "AutoOpen": "自动开玩家视角",
+      "LinkMount": "骑乘联动",
+      "TuningHeading": "视角微调",
+      "TuningReset": "恢复默认",
+      "TuneZoom": "景别倍距",
+      "TunePitch": "俯仰补偿",
+      "TuneLetterbox": "电影黑边",
+      "GroupFeatured": "招牌与发宝",
+      "GroupCombat": "战斗与奇幻特效",
+      "GroupTour": "巡游与整活",
+      "EmotesHeading": "头顶快捷表情（不锁镜头，点即冒）",
+      "EmoteTextPlaceholder": "输入头顶气泡台词（可选）",
+      "EmoteImgPlaceholder": "可选：图片表情包路径 / URL",
+      "PickImage": "选图",
+      "SendEmote": "冒出气泡 / 表情包",
+      "LootHeading": "获得物品演出（塞尔达高举圣物）",
+      "LootFromActorPlaceholder": "从当前角色背包选物品快速填入...",
+      "LootNamePlaceholder": "物品名称",
+      "LootSubPlaceholder": "品质描述或获得来源（可选）",
+      "LootImgPlaceholder": "物品图标路径",
+      "PlayLoot": "播放「获得物品」动画",
+      "Stop": "急停并复位镜头",
+      "CopyMacro": "复制最后运行宏",
+      "MacroCopied": "已复制演出宏到剪贴板，可粘贴到快捷栏直接调用。",
+      "WarnNeedToken": "请先选中或标靶至少 1 个 Token 再触发该效果。",
+      "WarnNoOwnedToken": "当前场景未找到你拥有控制权限的角色 Token。",
+      "WarnNeedEmoteContent": "请先输入气泡台词或选择一张表情图。",
+      "WarnGmOnly": "仅 GM 可执行镜头大片演出或重置。",
+      "WarnPlayerEmoteDisabled": "GM 已关闭玩家头顶表情包功能。",
+      "WarnNoScene": "当前没有已就绪的场景。",
+      "WarnRutzMissing": "未找到 rutz-diorama API，请确认「Rutz 的战术视图」已启用。",
+      "WarnNoPreset": "未找到预设：{id}",
+      "RarityCommon": "品质：普通 (白)",
+      "RarityUncommon": "品质：精良 (绿)",
+      "RarityRare": "品质：稀有 (蓝)",
+      "RarityVeryRare": "品质：史诗 (紫)",
+      "RarityLegendary": "品质：传说 (金)"
+    },
+    "Emote": {
+      "Alert": "惊叹",
+      "Question": "疑惑",
+      "Anger": "暴怒",
+      "Love": "爱心",
+      "Doom": "社死",
+      "Sparkle": "得意",
+      "Sleep": "犯困",
+      "Shock": "震惊"
+    },
+    "Preset": {
+      "BossEntrance": {
+        "Name": "Boss 压迫登场",
+        "Desc": "黑边+剪影砸地+震屏+名牌"
+      },
+      "ItemGet": {
+        "Name": "获得物品",
+        "Desc": "圣光旋转图标+品质框+蹦起"
+      },
+      "HeroOrbit": {
+        "Name": "英雄环绕特写",
+        "Desc": "移轴追焦+160° 平滑环绕"
+      },
+      "SummonRise": {
+        "Name": "破土 / 召唤升起",
+        "Desc": "淡入破土跃起+幽蓝受光"
+      },
+      "HeavyStrike": {
+        "Name": "高光重击",
+        "Desc": "快推+卡肉震屏+红白闪"
+      },
+      "DragonRoar": {
+        "Name": "龙威震慑",
+        "Desc": "震屏铺雾+周围角色齐蹦冒!"
+      },
+      "TimestopSlash": {
+        "Name": "时停黑白一闪",
+        "Desc": "全屏抽色黑白定格+爆红斩击"
+      },
+      "ShadowBlink": {
+        "Name": "灵魂出窍瞬移",
+        "Desc": "幽蓝轮廓化+左右鬼魅闪烁"
+      },
+      "HolyAscension": {
+        "Name": "神圣飞升觉醒",
+        "Desc": "漫天星光+金辉浮空降临"
+      },
+      "CataclysmStorm": {
+        "Name": "灾厄雷暴炼狱",
+        "Desc": "闪电连劈+火星余烬+红暗滤镜"
+      },
+      "SceneFlyover": {
+        "Name": "战场开场巡游",
+        "Desc": "无需选中 · 全图俯瞰掠过焦点"
+      },
+      "PartyRollcall": {
+        "Name": "小队点名巡礼",
+        "Desc": "无需选中 · 逐一扫过友方冒泡"
+      },
+      "DramaticZoom": {
+        "Name": "宿命对峙切镜",
+        "Desc": "选中者与标靶间高速对切"
+      },
+      "ComicFall": {
+        "Name": "戏剧摔倒",
+        "Desc": "冒骷髅滑稽倒地抽搐再弹起"
+      }
+    },
+    "Rarity": {
+      "Common": "普通",
+      "Uncommon": "精良",
+      "Rare": "稀有",
+      "VeryRare": "史诗",
+      "Legendary": "传说"
+    },
+    "Loot": {
+      "Tag": "获得{rarity}物品",
+      "Mystery": "神秘圣物",
+      "DefaultName": "星界圣剑",
+      "DefaultSubtitle": "传说武器 · 光芒流转",
+      "Obtained": "{type} · 已获得"
+    },
+    "Text": {
+      "Unnamed": "无名角色",
+      "Party": "队伍",
+      "Carrying": "载着: {names}",
+      "Riding": "骑乘: {name}"
+    },
+    "Banner": {
+      "BossEntrance": "威 压 降 临",
+      "ItemGet": "宝箱开启 · 已收入行囊",
+      "HeroOrbit": "高 光 时 刻",
+      "RoarTitle": "{name} · 震慑咆哮",
+      "TimestopCaption": "{name} —— 时停一闪",
+      "HolyAscension": "圣 光 觉 醒",
+      "CataclysmTitle": "{name} · 灾厄降临",
+      "Cataclysm": "天灾雷暴",
+      "ComicFall": "扑街!!",
+      "RollCall": "全员点名",
+      "PartyReady": "小队集结完毕",
+      "SceneOverview": "战场全景",
+      "Focus": "聚 焦 凝 视",
+      "Standoff": "宿 命 对 峙"
+    }
+  }
+}
