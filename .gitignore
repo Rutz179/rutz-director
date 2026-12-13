@@ -1,0 +1,5 @@
+# Rutz Studio
+.private/
+dist/
+node_modules/
+tools/local.config.json

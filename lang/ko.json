@@ -1,0 +1,193 @@
+{
+  "RutzDirector": {
+    "Control": {
+      "Open": "택틱스 뷰 연출 감독",
+      "PlayerOpen": "캐릭터 말풍선"
+    },
+    "Settings": {
+      "AllowPlayerEmotes": {
+        "Name": "플레이어 말풍선 허용",
+        "Hint": "켜면 플레이어에게도 연출 버튼이 보이고, 자기 토큰 머리 위에 말풍선을 띄울 수 있습니다."
+      },
+      "AutoOpenOnSync": {
+        "Name": "연출을 받으면 택틱스 뷰 열기",
+        "Hint": "GM이 모두에게 연출을 틀면 2D 화면에 있던 플레이어도 택틱스 뷰가 열립니다."
+      },
+      "DefaultRestore": {
+        "Name": "연출 뒤 카메라 되돌리기 (기본)",
+        "Hint": "연출 창 '카메라 되돌리기' 칸의 처음 상태입니다."
+      }
+    },
+    "UI": {
+      "Title": "연출 감독",
+      "PlayerTitle": "말풍선",
+      "TargetLabel": "대상",
+      "PlayerTargetLabel": "캐릭터",
+      "NoToken": "선택한 토큰 없음 (토큰을 선택하거나 대상 지정)",
+      "NoOwnedToken": "이 장면에 내 캐릭터 토큰이 없습니다",
+      "TabCinematics": "연출",
+      "TabSocial": "말풍선·아이템",
+      "TextSmaller": "글자 작게",
+      "TextBigger": "글자 크게",
+      "TabAuto": "자동",
+      "AutoOn": "주사위에 맞춰 자동 연출",
+      "AutoNeedsStage": "시네마틱 스테이지(크리 컷인)를 켜야 작동합니다",
+      "AutoNat20": "주사위 20이 뜨면",
+      "AutoCritHit": "치명타를 맞으면",
+      "AutoChance": "확률",
+      "AutoOff": "끔",
+      "AutoAttacks": "공격만",
+      "AutoAllRolls": "모든 판정",
+      "AutoNpc": "NPC 굴림도",
+      "AutoPool": "이 중 하나 (무작위)",
+      "AutoHint": "택틱스 뷰가 열려 있을 때만 · 비밀 굴림 제외 · 한 번 뜨면 12초 쉼",
+      "CustomTitlePlaceholder": "이름표 제목 (비우면 토큰 이름)",
+      "CustomSubPlaceholder": "부제 (예: 재앙 강림)",
+      "SyncPlayers": "모두에게 보이기",
+      "SyncAll": "다른 사람에게도 보이기",
+      "TakeoverCam": "모두의 카메라 가져오기",
+      "RestoreCam": "카메라 되돌리기",
+      "AutoOpen": "플레이어 화면 자동으로 열기",
+      "LinkMount": "탈것과 함께 (Rideable)",
+      "TuningHeading": "구도 조정",
+      "TuningReset": "처음대로",
+      "TuneZoom": "거리",
+      "TunePitch": "기울기",
+      "TuneLetterbox": "위아래 검은 띠",
+      "GroupFeatured": "대표·아이템",
+      "GroupCombat": "전투·판타지 효과",
+      "GroupTour": "둘러보기·코미디",
+      "EmotesHeading": "머리 위 말풍선 (카메라 그대로)",
+      "EmoteTextPlaceholder": "말풍선 대사 (선택)",
+      "EmoteImgPlaceholder": "그림 경로 / URL (선택)",
+      "PickImage": "고르기",
+      "SendEmote": "말풍선 띄우기",
+      "LootHeading": "아이템 획득 연출",
+      "LootFromActorPlaceholder": "선택한 캐릭터 소지품에서 고르기...",
+      "LootNamePlaceholder": "아이템 이름",
+      "LootSubPlaceholder": "부제 / 설명 (선택)",
+      "LootImgPlaceholder": "아이템 아이콘 경로",
+      "PlayLoot": "아이템 획득 연출 틀기",
+      "Stop": "멈추고 카메라 되돌리기",
+      "CopyMacro": "마지막 연출 매크로 복사",
+      "MacroCopied": "매크로를 클립보드에 복사했습니다.",
+      "WarnNeedToken": "먼저 토큰을 1개 이상 선택하거나 대상으로 지정하세요.",
+      "WarnNoOwnedToken": "이 장면에 내 토큰이 없습니다.",
+      "WarnNeedEmoteContent": "말풍선 대사를 쓰거나 그림을 고르세요.",
+      "WarnGmOnly": "연출 재생과 멈춤은 GM만 할 수 있습니다.",
+      "WarnPlayerEmoteDisabled": "GM이 플레이어 말풍선을 꺼 두었습니다.",
+      "WarnNoScene": "준비된 장면이 없습니다.",
+      "WarnRutzMissing": "택틱스 뷰(rutz-diorama)를 찾지 못했습니다. 켜져 있는지 확인하세요.",
+      "WarnNoPreset": "연출을 찾지 못했습니다: {id}",
+      "RarityCommon": "등급: 일반 (흰색)",
+      "RarityUncommon": "등급: 고급 (초록)",
+      "RarityRare": "등급: 희귀 (파랑)",
+      "RarityVeryRare": "등급: 영웅 (보라)",
+      "RarityLegendary": "등급: 전설 (금색)"
+    },
+    "Emote": {
+      "Alert": "놀람",
+      "Question": "갸웃",
+      "Anger": "화남",
+      "Love": "하트",
+      "Doom": "좌절",
+      "Sparkle": "반짝",
+      "Sleep": "졸림",
+      "Shock": "충격"
+    },
+    "Preset": {
+      "BossEntrance": {
+        "Name": "보스 등장",
+        "Desc": "검은 띠 + 실루엣 착지 + 이름표"
+      },
+      "ItemGet": {
+        "Name": "아이템 획득!",
+        "Desc": "빛나는 아이콘 회전 + 등급 테두리"
+      },
+      "HeroOrbit": {
+        "Name": "영웅 클로즈업",
+        "Desc": "초점 이동 + 160° 회전"
+      },
+      "SummonRise": {
+        "Name": "소환·솟아오름",
+        "Desc": "땅에서 솟아오름 + 푸른빛"
+      },
+      "HeavyStrike": {
+        "Name": "강타",
+        "Desc": "급 줌인 + 타격 흔들림 + 번쩍"
+      },
+      "DragonRoar": {
+        "Name": "용의 포효",
+        "Desc": "화면 흔들림 + 주변이 놀라 펄쩍"
+      },
+      "TimestopSlash": {
+        "Name": "시간 정지 일섬",
+        "Desc": "흑백 정지 + 붉은 베기"
+      },
+      "ShadowBlink": {
+        "Name": "그림자 순간이동",
+        "Desc": "푸른 윤곽 + 좌우로 깜빡"
+      },
+      "HolyAscension": {
+        "Name": "신성한 각성",
+        "Desc": "쏟아지는 별빛 + 금빛 부양"
+      },
+      "CataclysmStorm": {
+        "Name": "재앙의 뇌우",
+        "Desc": "번개 + 불티 + 붉은 화면"
+      },
+      "SceneFlyover": {
+        "Name": "전장 둘러보기",
+        "Desc": "토큰 필요 없음 · 지도 전체를 훑음"
+      },
+      "PartyRollcall": {
+        "Name": "파티 점호",
+        "Desc": "토큰 필요 없음 · 아군을 하나씩 비춤"
+      },
+      "DramaticZoom": {
+        "Name": "숙명의 대치",
+        "Desc": "선택한 토큰과 대상을 빠르게 번갈아 비춤"
+      },
+      "ComicFall": {
+        "Name": "꽈당",
+        "Desc": "해골 말풍선 + 넘어졌다 벌떡"
+      }
+    },
+    "Rarity": {
+      "Common": "일반",
+      "Uncommon": "고급",
+      "Rare": "희귀",
+      "VeryRare": "영웅",
+      "Legendary": "전설"
+    },
+    "Loot": {
+      "Tag": "{rarity} 아이템 획득",
+      "Mystery": "신비한 성물",
+      "DefaultName": "성계의 성검",
+      "DefaultSubtitle": "전설 무기 · 흐르는 빛",
+      "Obtained": "{type} · 획득"
+    },
+    "Text": {
+      "Unnamed": "이름 없음",
+      "Party": "파티",
+      "Carrying": "태운 이: {names}",
+      "Riding": "탄 것: {name}"
+    },
+    "Banner": {
+      "BossEntrance": "위 압 강 림",
+      "ItemGet": "보물 상자 개봉 · 배낭에 넣음",
+      "HeroOrbit": "하 이 라 이 트",
+      "RoarTitle": "{name} · 공포의 포효",
+      "TimestopCaption": "{name} — 시간 정지 일섬",
+      "HolyAscension": "성 광 각 성",
+      "CataclysmTitle": "{name} · 재앙 강림",
+      "Cataclysm": "재앙의 뇌우",
+      "ComicFall": "꽈당!!",
+      "RollCall": "전원 점호",
+      "PartyReady": "파티 집결 완료",
+      "SceneOverview": "전장 전경",
+      "Focus": "응 시",
+      "Standoff": "숙 명 의 대 치"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "RutzDirector": {
+    "Control": {
+      "Open": "タクティクスビュー演出監督",
+      "PlayerOpen": "キャラクターの吹き出し"
+    },
+    "Settings": {
+      "AllowPlayerEmotes": {
+        "Name": "プレイヤーの吹き出しを許可",
+        "Hint": "オンにするとプレイヤーにも演出ボタンが表示され、自分のトークンの頭上に吹き出しを出せます。"
+      },
+      "AutoOpenOnSync": {
+        "Name": "演出を受けたらタクティクスビューを開く",
+        "Hint": "GMが全員に演出を流すと、2D画面にいたプレイヤーもタクティクスビューが開きます。"
+      },
+      "DefaultRestore": {
+        "Name": "演出後にカメラを戻す（初期値）",
+        "Hint": "演出パネルの「カメラを戻す」の初期状態です。"
+      }
+    },
+    "UI": {
+      "Title": "演出監督",
+      "PlayerTitle": "吹き出し",
+      "TargetLabel": "対象",
+      "PlayerTargetLabel": "キャラクター",
+      "NoToken": "トークン未選択（トークンを選択するかターゲットに指定）",
+      "NoOwnedToken": "このシーンに自分のキャラクタートークンがありません",
+      "TabCinematics": "演出",
+      "TabSocial": "吹き出し・アイテム",
+      "TextSmaller": "文字を小さく",
+      "TextBigger": "文字を大きく",
+      "TabAuto": "自動",
+      "AutoOn": "ダイスに合わせて自動演出",
+      "AutoNeedsStage": "Cinematic Stage（クリティカル・カットイン）を有効にすると動きます",
+      "AutoNat20": "出目20のとき",
+      "AutoCritHit": "クリティカルを受けたとき",
+      "AutoChance": "確率",
+      "AutoOff": "オフ",
+      "AutoAttacks": "攻撃のみ",
+      "AutoAllRolls": "すべての判定",
+      "AutoNpc": "NPCのロールも",
+      "AutoPool": "この中から1つ（ランダム）",
+      "AutoHint": "タクティクスビューが開いているときのみ・秘密ロールは除く・1回出たら12秒休み",
+      "CustomTitlePlaceholder": "名札のタイトル（空ならトークン名）",
+      "CustomSubPlaceholder": "サブタイトル（例: 災厄降臨）",
+      "SyncPlayers": "全員に見せる",
+      "SyncAll": "他の人にも見せる",
+      "TakeoverCam": "全員のカメラを奪う",
+      "RestoreCam": "カメラを戻す",
+      "AutoOpen": "プレイヤー画面を自動で開く",
+      "LinkMount": "騎乗も一緒に (Rideable)",
+      "TuningHeading": "構図の調整",
+      "TuningReset": "初期化",
+      "TuneZoom": "距離",
+      "TunePitch": "傾き",
+      "TuneLetterbox": "上下の黒帯",
+      "GroupFeatured": "目玉・アイテム",
+      "GroupCombat": "戦闘・ファンタジー効果",
+      "GroupTour": "見回し・コメディ",
+      "EmotesHeading": "頭上の吹き出し（カメラはそのまま）",
+      "EmoteTextPlaceholder": "吹き出しのセリフ（任意）",
+      "EmoteImgPlaceholder": "画像のパス / URL（任意）",
+      "PickImage": "選ぶ",
+      "SendEmote": "吹き出しを出す",
+      "LootHeading": "アイテム入手の演出",
+      "LootFromActorPlaceholder": "選択キャラクターの所持品から選ぶ...",
+      "LootNamePlaceholder": "アイテム名",
+      "LootSubPlaceholder": "サブタイトル / 説明（任意）",
+      "LootImgPlaceholder": "アイテムアイコンのパス",
+      "PlayLoot": "アイテム入手演出を流す",
+      "Stop": "止めてカメラを戻す",
+      "CopyMacro": "最後の演出マクロをコピー",
+      "MacroCopied": "マクロをクリップボードにコピーしました。",
+      "WarnNeedToken": "先にトークンを1つ以上選択するかターゲットに指定してください。",
+      "WarnNoOwnedToken": "このシーンに自分のトークンがありません。",
+      "WarnNeedEmoteContent": "吹き出しのセリフを書くか画像を選んでください。",
+      "WarnGmOnly": "演出の再生と停止はGMだけができます。",
+      "WarnPlayerEmoteDisabled": "GMがプレイヤーの吹き出しをオフにしています。",
+      "WarnNoScene": "準備のできたシーンがありません。",
+      "WarnRutzMissing": "タクティクスビュー（rutz-diorama）が見つかりません。有効か確認してください。",
+      "WarnNoPreset": "演出が見つかりません: {id}",
+      "RarityCommon": "品質: コモン (白)",
+      "RarityUncommon": "品質: アンコモン (緑)",
+      "RarityRare": "品質: レア (青)",
+      "RarityVeryRare": "品質: エピック (紫)",
+      "RarityLegendary": "品質: レジェンド (金)"
+    },
+    "Emote": {
+      "Alert": "びっくり",
+      "Question": "はてな",
+      "Anger": "怒り",
+      "Love": "ハート",
+      "Doom": "絶望",
+      "Sparkle": "キラッ",
+      "Sleep": "眠い",
+      "Shock": "衝撃"
+    },
+    "Preset": {
+      "BossEntrance": {
+        "Name": "ボス登場",
+        "Desc": "黒帯 + シルエット着地 + 名札"
+      },
+      "ItemGet": {
+        "Name": "アイテム入手！",
+        "Desc": "光るアイコン回転 + レア度の枠"
+      },
+      "HeroOrbit": {
+        "Name": "ヒーローの周回",
+        "Desc": "ピント移動 + 160°回り込み"
+      },
+      "SummonRise": {
+        "Name": "召喚・せり上がり",
+        "Desc": "地面からせり上がる + 青い光"
+      },
+      "HeavyStrike": {
+        "Name": "強打",
+        "Desc": "急ズーム + ヒット揺れ + 閃光"
+      },
+      "DragonRoar": {
+        "Name": "竜の咆哮",
+        "Desc": "画面揺れ + 周りが驚いて跳ねる"
+      },
+      "TimestopSlash": {
+        "Name": "時止めの一閃",
+        "Desc": "白黒の静止 + 赤い斬撃"
+      },
+      "ShadowBlink": {
+        "Name": "影の瞬間移動",
+        "Desc": "青い輪郭 + 左右に明滅"
+      },
+      "HolyAscension": {
+        "Name": "聖なる覚醒",
+        "Desc": "降り注ぐ星 + 金色の浮遊"
+      },
+      "CataclysmStorm": {
+        "Name": "災厄の雷嵐",
+        "Desc": "落雷 + 火の粉 + 赤い画面"
+      },
+      "SceneFlyover": {
+        "Name": "戦場の見回し",
+        "Desc": "トークン不要 · マップ全体を流す"
+      },
+      "PartyRollcall": {
+        "Name": "パーティ点呼",
+        "Desc": "トークン不要 · 味方を順に映す"
+      },
+      "DramaticZoom": {
+        "Name": "宿命の対峙",
+        "Desc": "選択トークンとターゲットを素早く切り返す"
+      },
+      "ComicFall": {
+        "Name": "ずっこけ",
+        "Desc": "ドクロの吹き出し + 転んで跳ね起きる"
+      }
+    },
+    "Rarity": {
+      "Common": "コモン",
+      "Uncommon": "アンコモン",
+      "Rare": "レア",
+      "VeryRare": "エピック",
+      "Legendary": "レジェンド"
+    },
+    "Loot": {
+      "Tag": "{rarity}アイテム入手",
+      "Mystery": "謎の聖遺物",
+      "DefaultName": "星界の聖剣",
+      "DefaultSubtitle": "伝説の武器 · 流れる光",
+      "Obtained": "{type} · 入手"
+    },
+    "Text": {
+      "Unnamed": "名無し",
+      "Party": "パーティ",
+      "Carrying": "騎乗者: {names}",
+      "Riding": "騎乗: {name}"
+    },
+    "Banner": {
+      "BossEntrance": "威 圧 降 臨",
+      "ItemGet": "宝箱を開けた · 荷物に入れた",
+      "HeroOrbit": "見 せ 場",
+      "RoarTitle": "{name} · 威嚇の咆哮",
+      "TimestopCaption": "{name} — 時止めの一閃",
+      "HolyAscension": "聖 光 覚 醒",
+      "CataclysmTitle": "{name} · 災厄降臨",
+      "Cataclysm": "災厄の雷嵐",
+      "ComicFall": "ずっこけ!!",
+      "RollCall": "全員点呼",
+      "PartyReady": "パーティ集結",
+      "SceneOverview": "戦場全景",
+      "Focus": "凝 視",
+      "Standoff": "宿 命 の 対 峙"
+    }
+  }
+}
