@@ -45,6 +45,35 @@ const EASINGS = {
   pulse: (t) => Math.sin(Math.PI * Math.max(0, Math.min(1, t)))
 };
 
+/**
+ * (20261216) Impact frames: for a few hundredths of a second the whole picture is redrawn as ink — black on white, or its
+ * negative — at the moment a blow lands, then the scene is itself again. A step's `impact` is a list of frames played one
+ * after another from the step's start: { ms, look } with look one of these, or none for a beat of the scene as it is.
+ * Kept short and few on purpose (a preset uses at most two inked frames within a quarter second): a flicker, not a strobe.
+ * (20261216 f) The look is a filter on the view's own canvases (a class on the view's root, styles/director.css), as the
+ * view's colour looks are: the first way, a backdrop-filter layer over the view, drew nothing in a running game.
+ */
+export const IMPACT_LOOKS = {
+  ink: "grayscale(1) contrast(3.4) brightness(1.2)",
+  negative: "invert(1) grayscale(1) contrast(2.8)",
+  mono: "grayscale(1) contrast(1.5)"
+};
+/** A step's impact frames as timed spans: [{ t0, t1, look }] (frames with no look leave a gap). */
+export function impactSpans(list, start = 0) {
+  const out = [];
+  let at = Math.max(0, Number(start) || 0);
+  for (const f of Array.isArray(list) ? list.slice(0, 8) : []) {
+    const ms = clampNum(Number(f?.ms) || 0, 0, 400);
+    const look = Object.hasOwn(IMPACT_LOOKS, f?.look) ? f.look : null;
+    if (ms > 0 && look) out.push({ t0: at, t1: at + ms, look });
+    at += ms;
+  }
+  return out;
+}
+function clampNum(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
 const CAM_KEYS = ["x", "y", "z", "zoom", "yaw", "pitch"];
 const TOKEN_KEYS = ["lift", "alpha", "scale", "scaleX", "scaleY", "dx", "dz"];
 const POST_KEYS = ["tilt", "focus", "vig"];
@@ -79,6 +108,7 @@ function compileTimeline(cue, initialCam, cols, rows, postDefaults) {
   const shakes = [];
   const flashes = [];
   const radials = [];
+  const impacts = [];
   const events = [];
   let maxEnd = 0;
 
@@ -164,6 +194,13 @@ function compileTimeline(cue, initialCam, cols, rows, postDefaults) {
       });
     }
 
+    if (step.impact) {
+      for (const span of impactSpans(step.impact, start)) {
+        impacts.push(span);
+        maxEnd = Math.max(maxEnd, span.t1);
+      }
+    }
+
     if (step.radial) {
       const rDur = Math.max(80, Number(step.radial.dur) || dur || 600);
       maxEnd = Math.max(maxEnd, start + rDur);
@@ -189,6 +226,7 @@ function compileTimeline(cue, initialCam, cols, rows, postDefaults) {
     shakes,
     flashes,
     radials,
+    impacts,
     events
   };
 }
@@ -294,6 +332,14 @@ function createDirectorState(view) {
 
   let bannerTimer = null;
   let captionTimer = null;
+  // (20261216) impact frames: the view's canvases drawn as ink for a moment (a class on the view's root)
+  let impactNow = null;
+  const setImpact = (look) => {
+    if (look === impactNow) return;
+    if (impactNow) view.root.classList.remove(`rd-impact-${impactNow}`);
+    impactNow = look || null;
+    if (impactNow) view.root.classList.add(`rd-impact-${impactNow}`);
+  };
 
   const state = {
     view,
@@ -497,6 +543,7 @@ function createDirectorState(view) {
       stage.style.setProperty("--rd-lb", "0px");
       flashEl.style.opacity = "0";
       radialEl.style.opacity = "0";
+      setImpact(null);
       bannerEl.classList.remove("show");
       captionEl.classList.remove("show");
       shield.classList.remove("active");
@@ -783,6 +830,13 @@ function createDirectorState(view) {
         if (op > maxRadialOp) maxRadialOp = op;
       }
       radialEl.style.opacity = maxRadialOp > 0.005 ? maxRadialOp.toFixed(3) : "0";
+
+      // 6b. impact frames (20261216): the frame of this moment, or none
+      let impactLook = null;
+      for (const im of TL.impacts || []) {
+        if (tMs >= im.t0 && tMs < im.t1) { impactLook = im.look; break; }
+      }
+      setImpact(impactLook);
 
       // 7. 完成收尾（保留未到期的气泡/圣物，让其自然淡出）
       if (tMs >= TL.totalMs) {

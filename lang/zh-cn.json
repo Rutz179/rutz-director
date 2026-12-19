@@ -30,6 +30,10 @@
       "TextSmaller": "缩小文字",
       "TextBigger": "放大文字",
       "TabAuto": "自动",
+      "TabSettings": "设置",
+      "BannerToggle": "横幅文字",
+      "SetPlay": "播放",
+      "SetMisc": "其他",
       "AutoOn": "随骰子自动演出",
       "AutoNeedsStage": "需启用 Cinematic Stage（暴击插画）才会生效",
       "AutoNat20": "掷出 20 时",
@@ -56,8 +60,10 @@
       "TuneLetterbox": "电影黑边",
       "GroupFeatured": "招牌与发宝",
       "GroupCombat": "战斗与奇幻特效",
+      "GroupFeel": "打击感与镜头",
       "GroupTour": "巡游与整活",
       "EmotesHeading": "头顶快捷表情（不锁镜头，点即冒）",
+      "WheelHint": "按住 {key}：表情轮盘",
       "EmoteTextPlaceholder": "输入头顶气泡台词（可选）",
       "EmoteImgPlaceholder": "可选：图片表情包路径 / URL",
       "PickImage": "选图",
@@ -151,6 +157,26 @@
       "ComicFall": {
         "Name": "戏剧摔倒",
         "Desc": "冒骷髅滑稽倒地抽搐再弹起"
+      },
+      "ImpactFrame": {
+        "Name": "冲击帧",
+        "Desc": "快推+命中瞬间两帧黑白墨色"
+      },
+      "HitStop": {
+        "Name": "顿帧",
+        "Desc": "突进+接触瞬间定格+释放"
+      },
+      "SpeedRamp": {
+        "Name": "变速突进",
+        "Desc": "慢蓄势+瞬间突进+慢余韵"
+      },
+      "BulletDodge": {
+        "Name": "慢动作闪避",
+        "Desc": "冷色慢镜头环绕一次落空的攻击"
+      },
+      "FocusPull": {
+        "Name": "移焦",
+        "Desc": "安静：由虚到实，从角色移到目标"
       }
     },
     "Rarity": {
@@ -188,6 +214,12 @@
       "SceneOverview": "战场全景",
       "Focus": "聚 焦 凝 视",
       "Standoff": "宿 命 对 峙"
+    },
+    "Keybind": {
+      "EmoteWheel": {
+        "Name": "表情轮盘（按住）",
+        "Hint": "按住，移向表情，松开发送。"
+      }
     }
   }
 }

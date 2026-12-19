@@ -1,5 +1,7 @@
 import { getDirectorState, registerDirectorHooks } from "./director-engine.js";
 import { textZoom } from "./text-zoom.mjs";
+// (20261216) the emote wheel: hold its key (B unless rebound), move toward an emote, let go
+import { wheelHintText } from "./emote-wheel.mjs";
 import {
   applyRideableEnvelope,
   DEFAULT_TUNING,
@@ -542,9 +544,11 @@ function refreshDockUi() {
 
 /* ---- automatic cinematics: a share of the crits Cinematic Stage sees plays one (the GM's screen, for everyone) ---- */
 
-const AUTO_PRESETS = ["heavy-strike", "timestop-slash", "dragon-roar", "shadow-blink", "holy-ascension", "cataclysm-storm", "hero-orbit", "summon-rise", "dramatic-zoom", "comic-fall"];
+const AUTO_PRESETS = ["heavy-strike", "timestop-slash", "dragon-roar", "shadow-blink", "holy-ascension", "cataclysm-storm", "hero-orbit", "summon-rise", "dramatic-zoom", "comic-fall",
+  // (20261216) the frame, the stop and the ramp (the dodge and the focus are not for a crit)
+  "impact-frame", "hit-stop", "speed-ramp"];
 // these look at the one hit (secondary), the attacker being primary; the others look at primary
-const VICTIM_PRESETS = new Set(["heavy-strike", "timestop-slash", "dramatic-zoom"]);
+const VICTIM_PRESETS = new Set(["heavy-strike", "timestop-slash", "dramatic-zoom", "impact-frame", "hit-stop", "speed-ramp"]);
 // 1 in N (0: off)
 const AUTO_CHANCES = [0, 2, 3, 4, 5, 10];
 const AUTO_DEFAULT = {
@@ -755,7 +759,9 @@ function renderAutoPane(pane) {
       b.className = "rd-chip";
       b.dataset.preset = id;
       b.classList.toggle("on", ev.presets.includes(id));
-      b.innerHTML = `<i class="${def.icon}"></i><span>${loc(def.nameKey)}</span>`;
+      // (20261216 i) the same picture and name as on its card (the icon if the picture is missing)
+      b.innerHTML = `<i class="${def.icon}"></i><img class="rd-chip-thumb" src="modules/${MOD}/assets/presets/${def.id}.webp" alt="" loading="lazy"><span>${loc(def.nameKey)}</span>`;
+      b.querySelector("img")?.addEventListener("error", (e) => e.currentTarget.remove());
       b.addEventListener("click", () => save((c) => {
         const list = c[key].presets;
         c[key].presets = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
@@ -848,7 +854,24 @@ function buildDock() {
     addCheck("RutzDirector.UI.RestoreCam", "restoreCamera", "rd-check-restore");
     addCheck("RutzDirector.UI.AutoOpen", "autoOpen");
   }
-  topBar.append(pill, opts);
+  // (20261216 i) the first screen is pictures and names: the GM's switches live in the settings tab (a player keeps the one
+  // they have here), and the banner's own words stay folded until asked for
+  let bannerBox = null;
+  const bannerBtn = document.createElement("button");
+  bannerBtn.type = "button";
+  bannerBtn.className = "rd-banner-btn";
+  bannerBtn.innerHTML = `<i class="fa-solid fa-pen"></i> ${loc("RutzDirector.UI.BannerToggle")}`;
+  bannerBtn.addEventListener("click", () => {
+    dockState.showBanner = !dockState.showBanner;
+    if (bannerBox) bannerBox.hidden = !dockState.showBanner;
+    bannerBtn.classList.toggle("on", !!dockState.showBanner);
+  });
+  const who = document.createElement("div");
+  who.className = "rd-who";
+  who.append(pill);
+  if (isGM) who.append(bannerBtn);
+  topBar.append(who);
+  if (!isGM) topBar.append(opts);
 
   const tabsBar = document.createElement("div");
   tabsBar.className = "rd-tabs";
@@ -865,11 +888,14 @@ function buildDock() {
   for (const [id, icon, key] of [
     ["cinematics", "fa-solid fa-film", "RutzDirector.UI.TabCinematics"],
     ["social", "fa-solid fa-face-laugh-beam", "RutzDirector.UI.TabSocial"],
-    ["auto", "fa-solid fa-dice-d20", "RutzDirector.UI.TabAuto"]
+    ["auto", "fa-solid fa-dice-d20", "RutzDirector.UI.TabAuto"],
+    // (20261216 i) what sat over the list (the switches, the framing sliders, the macro): a tab of its own, a gear
+    ["settings", "fa-solid fa-gear", "RutzDirector.UI.TabSettings"]
   ]) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "rd-tab-btn";
+    b.className = id === "settings" ? "rd-tab-btn rd-tab-gear" : "rd-tab-btn";
+    if (id === "settings") b.dataset.tooltip = loc(key);
     b.innerHTML = `<i class="${icon}"></i><span>${loc(key)}</span>`;
     b.addEventListener("click", () => switchTab(id));
     tabsBar.append(b);
@@ -889,6 +915,17 @@ function buildDock() {
     inp.addEventListener("keydown", (e) => e.stopPropagation());
     inp.addEventListener("pointerdown", (e) => e.stopPropagation());
     return inp;
+  };
+
+  // (20261216 i) the settings tab (GM)
+  const settingsPane = document.createElement("div");
+  settingsPane.className = "rd-tab-pane rd-settings";
+  tabPanes.set("settings", settingsPane);
+  const setHead = (key) => {
+    const h = document.createElement("div");
+    h.className = "rd-section-label rd-set-head";
+    h.textContent = loc(key);
+    return h;
   };
 
   // --- 页签 1：镜头大片（仅 GM） ---
@@ -949,11 +986,17 @@ function buildDock() {
       sliderUpdaters.forEach((fn) => fn());
     });
 
-    cinePane.append(inputs, tuneBox);
+    // (20261216 i) the banner's words: shown when asked for (the pen by the target), or once something is typed
+    inputs.hidden = !(dockState.showBanner || dockState.customTitle || dockState.customSub);
+    bannerBox = inputs;
+    bannerBtn.classList.toggle("on", !inputs.hidden);
+    cinePane.append(inputs);
+    settingsPane.append(setHead("RutzDirector.UI.SetPlay"), opts, tuneBox);
 
     for (const [groupId, titleKey] of [
       ["featured", "RutzDirector.UI.GroupFeatured"],
       ["combat", "RutzDirector.UI.GroupCombat"],
+      ["feel", "RutzDirector.UI.GroupFeel"],
       ["tour", "RutzDirector.UI.GroupTour"]
     ]) {
       const secLabel = document.createElement("div");
@@ -964,9 +1007,13 @@ function buildDock() {
       for (const def of PRESET_DEFINITIONS.filter((p) => p.group === groupId)) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "rd-preset-btn";
+        // (20261216 i) a card: the effect's picture over its name; the line that describes it shows on hover.
+        // (its icon stands in while the picture loads, or if it is missing)
+        btn.className = "rd-preset-btn rd-preset-card";
         btn.dataset.preset = def.id;
-        btn.innerHTML = `<span class="rd-preset-name"><i class="${def.icon}"></i>${loc(def.nameKey)}</span><span class="rd-preset-desc">${loc(def.descKey)}</span>`;
+        btn.dataset.tooltip = loc(def.descKey);
+        btn.innerHTML = `<span class="rd-preset-thumb"><i class="${def.icon}"></i><img src="modules/${MOD}/assets/presets/${def.id}.webp" alt="" loading="lazy"></span><span class="rd-preset-name">${loc(def.nameKey)}</span>`;
+        btn.querySelector("img")?.addEventListener("error", (e) => e.currentTarget.remove());
         btn.addEventListener("click", () => { playPreset(def.id); });
         grid.append(btn);
       }
@@ -997,6 +1044,11 @@ function buildDock() {
     });
     emoteGrid.append(b);
   }
+  // (20261216) the wheel's key, while one is bound
+  const wheelHint = document.createElement("div");
+  wheelHint.className = "rd-wheel-hint";
+  wheelHint.textContent = wheelHintText();
+  wheelHint.hidden = !wheelHint.textContent;
 
   const emoteTextIn = makeInput("RutzDirector.UI.EmoteTextPlaceholder", (v) => { dockState.emoteInput = v; });
   const imgRow = document.createElement("div");
@@ -1028,7 +1080,7 @@ function buildDock() {
     });
   });
 
-  emoteBox.append(emoteHead, emoteGrid, emoteTextIn, imgRow, sendEmoteBtn);
+  emoteBox.append(emoteHead, emoteGrid, wheelHint, emoteTextIn, imgRow, sendEmoteBtn);
   socialPane.append(emoteBox);
 
   if (isGM) {
@@ -1105,7 +1157,7 @@ function buildDock() {
   tabPanes.set("auto", autoPane);
   if (isGM) renderAutoPane(autoPane);
 
-  scroll.append(cinePane, socialPane, autoPane);
+  scroll.append(cinePane, socialPane, autoPane, settingsPane);
 
   const foot = document.createElement("div");
   foot.className = "rd-foot";
@@ -1131,7 +1183,9 @@ function buildDock() {
       ui.notifications?.info?.(dockState.lastMacro);
     }
   });
-  foot.append(copyBtn);
+  // (20261216 i) the GM's copy button is in the settings tab; under the list only Stop stays
+  if (isGM) settingsPane.append(setHead("RutzDirector.UI.SetMisc"), copyBtn);
+  else foot.append(copyBtn);
 
   dock.append(head, topBar, tabsBar, scroll, foot);
   document.body.appendChild(dock);
@@ -1269,25 +1323,6 @@ Hooks.once("ready", () => {
   Hooks.on("rutzCritRolled", onCritRolled);
 });
 
-Hooks.on("getSceneControlButtons", (controls) => {
-  if (directorOff()) return;
-  const visible = canUseDirectorPanel();
+// No button of its own in the scene controls: the Director only works with Rutz's Tactics View open, so its one
+// button is the one on the view's panel (registerDirectorHooks → onViewCreated).
 
-  const tool = {
-    name: "rutzDirector",
-    title: game.user?.isGM ? "RutzDirector.Control.Open" : "RutzDirector.Control.PlayerOpen",
-    icon: "fa-solid fa-clapperboard",
-    button: true,
-    visible,
-    order: 101,
-    onChange: () => togglePanel()
-  };
-
-  if (Array.isArray(controls)) {
-    const tokenControls = controls.find((c) => c.name === "token");
-    tokenControls?.tools?.push({ ...tool, onClick: () => togglePanel(), onChange: undefined });
-  } else {
-    const tokenTools = (controls.tokens ?? controls.token)?.tools;
-    if (tokenTools) tokenTools[tool.name] = tool;
-  }
-});

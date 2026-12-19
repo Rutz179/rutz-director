@@ -99,7 +99,9 @@ export function getRideableFamily(token) {
   };
 
   for (const t of placeables) {
-    const riders = t.document?.getFlag?.("Rideable", "RidersFlag");
+    // (20261217) read straight from the flags: getFlag throws for a module that is off ("Flag scope "Rideable" is not valid or
+    // not currently active"), which stopped Party Roll-Call and Scene Flyover in every world without Rideable
+    const riders = t.document?.flags?.Rideable?.RidersFlag;
     if (!Array.isArray(riders)) continue;
     for (const rid of riders) {
       if (!byId.has(rid)) continue;
@@ -982,6 +984,319 @@ function buildDramaticZoom({ primary, secondary, aspect, customTitle, customSub,
   };
 }
 
+/* ------------------------------------------------------------------------------------------------------------------------
+ * (20261216) Five more, of another kind than the ones above: not a flash and a shake, but what the camera and the clock do —
+ * the frame (the hit redrawn as ink), the stop (the world held for a fifth of a second), the focus (soft to sharp, no
+ * noise at all), the ramp (slow, then all at once, then slow) and the dodge (slow motion round a blow that missed).
+ * With one token they play on it alone; with a target, the selected token strikes (or looks, or dodges) and the target
+ * is struck (or looked at, or the one who missed).
+ * ---------------------------------------------------------------------------------------------------------------------- */
+
+/** Who strikes whom: { victim, hitter (null with one token), gap (squares between them), dir (unit, striker → struck) }. */
+export function pairOf(primary, secondary) {
+  const two = !!secondary && String(secondary.id) !== String(primary.id);
+  const victim = two ? secondary : primary, hitter = two ? primary : null;
+  const dx = hitter ? victim.x - hitter.x : 1, dz = hitter ? victim.z - hitter.z : 0;
+  const l = Math.hypot(dx, dz);
+  return { victim, hitter, gap: hitter ? l : 0, dir: l > 1e-3 ? { x: dx / l, z: dz / l } : { x: 1, z: 0 } };
+}
+
+/** The frame: a fast push in, the blow as two inked frames (negative, then black on white), then the scene again. */
+function buildImpactFrame({ primary, secondary, aspect, customTitle, restoreCamera, tuning }) {
+  const { victim, dir } = pairOf(primary, secondary);
+  const lb = tuneLetterbox(tuning, 1.1);
+  const pitch = tunePitch(30, tuning);
+  const zoom = computePortraitZoom(victim, pitch, lb, aspect, tuning, 0.46);
+
+  return {
+    id: "impact-frame",
+    lockInput: true,
+    lockCamera: true,
+    hideUi: true,
+    restoreCamera,
+    restoreMs: 560,
+    letterbox: lb,
+    focusTargetId: victim.id,
+    steps: [
+      { at: 0, dur: 240, camera: { x: victim.x, y: victim.aimY, z: victim.z, zoom: zoom * 1.12, pitch, yawDelta: -8, ease: "outExpo" }, post: { tilt: 0.9, vig: 0.75, ease: "outQuad" } },
+      // the frames: the struck one pressed flat, the picture ink for two beats with the scene itself between them
+      // (20261217: held longer — 130 and 230 ms; at 70 and 80 they were over before they could be seen)
+      {
+        at: 260,
+        dur: 420,
+        impact: [{ ms: 130, look: "negative" }, { ms: 60 }, { ms: 230, look: "ink" }],
+        camera: { zoom: zoom * 0.9, ease: "outExpo" },
+        tokens: [{ tokenId: victim.id, scaleX: 1.3, scaleY: 0.74, dx: dir.x * 0.18, dz: dir.z * 0.18, ease: "outExpo" }]
+      },
+      // the world comes back and the blow carries through
+      {
+        at: 680,
+        dur: 260,
+        shake: { intensity: 0.3, dur: 420, freq: 40, decay: 6 },
+        radial: { opacity: 0.55, dur: 300 },
+        floatText: { tokenId: victim.id, text: customTitle || "!!", color: "#ffffff" },
+        tokens: [{ tokenId: victim.id, scaleX: 0.94, scaleY: 1.08, dx: dir.x * 0.34, dz: dir.z * 0.34, tint: [1.9, 1.9, 1.9], ease: "outQuad" }]
+      },
+      { at: 940, dur: 380, camera: { zoom: zoom * 1.04, ease: "outCubic" }, tokens: [{ tokenId: victim.id, scaleX: 1, scaleY: 1, dx: 0, dz: 0, tint: [1, 1, 1], ease: "outBack" }] },
+      { at: 1320, dur: 260, post: { tilt: 0.6, vig: 0.55, ease: "outQuad" } }
+    ]
+  };
+}
+
+/** The stop: the striker draws back and lunges; at the touch nothing moves for a fifth of a second; then it all lets go. */
+function buildHitStop({ primary, secondary, aspect, customTitle, restoreCamera, tuning }) {
+  const { victim, hitter, gap, dir } = pairOf(primary, secondary);
+  const lb = tuneLetterbox(tuning, 0.6);
+  const pitch = tunePitch(34, tuning);
+  const scale = clamp(Number(tuning?.zoomScale) || 1, 0.5, 2.2);
+  const solo = computePortraitZoom(victim, pitch, lb, aspect, tuning, 0.4);
+  // both in the frame: wide enough for the gap between them
+  const zoom = hitter ? Math.max(solo, ((gap / 2 + 1.6) / aspect) * 1.15 * scale) : solo;
+  const cx = hitter ? (hitter.x + victim.x) / 2 : victim.x;
+  const cy = hitter ? (hitter.aimY + victim.aimY) / 2 : victim.aimY;
+  const cz = hitter ? (hitter.z + victim.z) / 2 : victim.z;
+  // how far the striker lunges: up to the struck one, never into it
+  const reach = hitter ? clamp(gap - 0.9, 0.12, 0.8) : 0;
+  const H = (o) => (hitter ? [{ tokenId: hitter.id, ...o }] : []);
+
+  return {
+    id: "hit-stop",
+    lockInput: true,
+    lockCamera: true,
+    hideUi: true,
+    restoreCamera,
+    restoreMs: 520,
+    letterbox: lb,
+    focusTargetId: victim.id,
+    steps: [
+      // the wind-up
+      {
+        at: 0,
+        dur: 320,
+        camera: { x: cx, y: cy, z: cz, zoom, pitch, ease: "outCubic" },
+        post: { tilt: 0.8, vig: 0.7, ease: "outQuad" },
+        tokens: H({ dx: -dir.x * 0.22, dz: -dir.z * 0.22, scaleX: 0.9, scaleY: 1.1, ease: "outQuad" })
+      },
+      // the lunge
+      { at: 320, dur: 80, tokens: H({ dx: dir.x * reach, dz: dir.z * reach, scaleX: 1.22, scaleY: 0.9, ease: "outExpo" }) },
+      // the stop (400-600): the camera kicks in and holds, the struck one burns white, pressed; no shake, no flash
+      {
+        at: 400,
+        dur: 70,
+        camera: { x: victim.x * 0.6 + cx * 0.4, y: victim.aimY * 0.6 + cy * 0.4, z: victim.z * 0.6 + cz * 0.4, zoom: zoom * 0.84, ease: "outExpo" },
+        post: { vig: 0.9, ease: "outQuad" },
+        tokens: [{ tokenId: victim.id, scaleX: 1.2, scaleY: 0.8, dx: dir.x * 0.06, dz: dir.z * 0.06, tint: [2.7, 2.7, 2.7], ease: "outExpo" }]
+      },
+      // the release
+      {
+        at: 600,
+        dur: 130,
+        shake: { intensity: 0.4, dur: 520, freq: 46, decay: 5.5 },
+        floatText: { tokenId: victim.id, text: customTitle || "HIT!!", color: "#ffe27a" },
+        camera: { zoom: zoom * 0.96, ease: "outBack" },
+        tokens: [
+          { tokenId: victim.id, scaleX: 0.92, scaleY: 1.1, dx: dir.x * 0.5, dz: dir.z * 0.5, tint: [1.6, 1.2, 1.2], oscX: { amp: 0.12, freq: 30 }, ease: "outExpo" },
+          ...H({ scaleX: 1, scaleY: 1, ease: "outQuad" })
+        ]
+      },
+      {
+        at: 730,
+        dur: 420,
+        tokens: [{ tokenId: victim.id, scaleX: 1, scaleY: 1, dx: 0, dz: 0, tint: [1, 1, 1], ease: "outBack" }, ...H({ dx: 0, dz: 0, ease: "outCubic" })]
+      },
+      { at: 1150, dur: 320, camera: { x: cx, y: cy, z: cz, zoom, ease: "outCubic" }, post: { tilt: 0.6, vig: 0.55, ease: "outQuad" } }
+    ]
+  };
+}
+
+/** The focus: quiet. One token: out of a deep blur into focus. With a target: sharp on the one who looks, soft through the turn, sharp on what was noticed. */
+function buildFocusPull({ primary, secondary, aspect, customTitle, restoreCamera, tuning }) {
+  const two = !!secondary && String(secondary.id) !== String(primary.id);
+  const lb = tuneLetterbox(tuning, 1.0);
+  const pitch = tunePitch(30, tuning);
+  const zA = computePortraitZoom(primary, pitch, lb, aspect, tuning, 0.44);
+  const base = { id: "focus-pull", lockInput: true, lockCamera: true, hideUi: true, restoreCamera, restoreMs: 700, letterbox: lb };
+
+  if (!two) {
+    return {
+      ...base,
+      focusTargetId: primary.id,
+      steps: [
+        { at: 0, dur: 500, camera: { x: primary.x, y: primary.aimY, z: primary.z, zoom: zA * 1.45, pitch, ease: "outCubic" }, post: { tilt: 1.25, vig: 0.6, ease: "outQuad" } },
+        {
+          at: 700,
+          dur: 520,
+          camera: { zoom: zA * 0.98, ease: "inOutCubic" },
+          post: { tilt: 0.85, vig: 0.85, ease: "inOutCubic" },
+          ping: { tokenId: primary.id, color: [1, 0.95, 0.8] },
+          caption: customTitle ? { text: customTitle, dur: 1800 } : null
+        },
+        { at: 1220, dur: 1100, camera: { zoom: zA * 0.92, ease: "linear" } }
+      ]
+    };
+  }
+
+  const zB = computePortraitZoom(secondary, pitch, lb, aspect, tuning, 0.44);
+  return {
+    ...base,
+    focusTargetId: null,
+    steps: [
+      // on the one who looks
+      { at: 0, dur: 480, camera: { x: primary.x, y: primary.aimY, z: primary.z, zoom: zA * 1.04, pitch, ease: "outCubic" }, post: { tilt: 1.0, focus: 0.5, vig: 0.7, ease: "outQuad" } },
+      // the turn: the picture goes soft and stays soft until the camera has arrived…
+      { at: 760, dur: 520, camera: { x: secondary.x, y: secondary.aimY, z: secondary.z, zoom: zB * 1.12, yawDelta: 9, ease: "inOutCubic" } },
+      { at: 760, dur: 300, post: { tilt: 1.3, ease: "inQuad" } },
+      // …then comes sharp on what was noticed
+      {
+        at: 1280,
+        dur: 300,
+        camera: { zoom: zB * 0.96, ease: "outBack" },
+        post: { tilt: 0.85, vig: 0.88, ease: "outCubic" },
+        ping: { tokenId: secondary.id, color: [1, 0.95, 0.8] },
+        caption: { text: customTitle || secondary.name, dur: 1900 }
+      },
+      { at: 1580, dur: 1200, camera: { zoom: zB * 0.9, ease: "linear" } }
+    ]
+  };
+}
+
+/** The ramp: slow on the striker as it gathers, a tenth of a second across the gap (a smear, speed lines), slow again after the blow. */
+function buildSpeedRamp({ primary, secondary, aspect, customTitle, restoreCamera, tuning }) {
+  const { victim, hitter, gap, dir } = pairOf(primary, secondary);
+  const lb = tuneLetterbox(tuning, 1.15);
+  const pitch = tunePitch(31, tuning);
+  const zV = computePortraitZoom(victim, pitch, lb, aspect, tuning, 0.44);
+  const from = hitter || victim;
+  const zF = computePortraitZoom(from, pitch, lb, aspect, tuning, 0.44);
+  const reach = hitter ? clamp(gap - 0.9, 0.12, 1.4) : 0;
+  const H = (o) => (hitter ? [{ tokenId: hitter.id, ...o }] : []);
+
+  return {
+    id: "speed-ramp",
+    lockInput: true,
+    lockCamera: true,
+    hideUi: true,
+    restoreCamera,
+    restoreMs: 650,
+    letterbox: lb,
+    focusTargetId: null,
+    steps: [
+      // slow: the camera creeps in on the one who strikes, the colour drains a little
+      {
+        at: 0,
+        dur: 260,
+        weather: [{ kind: "look", saturate: 0.62, contrast: 1.1, brightness: 0.94 }],
+        camera: { x: from.x, y: from.aimY, z: from.z, zoom: zF * 1.12, pitch, yawDelta: -10, ease: "outCubic" },
+        post: { tilt: 0.95, vig: 0.8, ease: "outQuad" }
+      },
+      {
+        at: 260,
+        dur: 640,
+        camera: { zoom: zF * 0.98, ease: "linear" },
+        tokens: H({ dx: -dir.x * 0.2, dz: -dir.z * 0.2, scaleX: 0.92, scaleY: 1.08, ease: "inOutSine" })
+      },
+      // fast: a tenth of a second across the gap
+      {
+        at: 900,
+        dur: 120,
+        weather: null,
+        camera: { x: victim.x, y: victim.aimY, z: victim.z, zoom: zV * 0.94, yawDelta: 14, ease: "inCubic" },
+        radial: { opacity: 0.75, dur: 260 },
+        tokens: H({ dx: dir.x * reach, dz: dir.z * reach, scaleX: 1.38, scaleY: 0.86, alpha: 0.72, ease: "inCubic" })
+      },
+      // the blow
+      {
+        at: 1020,
+        dur: 160,
+        shake: { intensity: 0.24, dur: 300, freq: 42, decay: 7 },
+        floatText: { tokenId: victim.id, text: customTitle || "!!", color: "#ffd56a" },
+        tokens: [
+          { tokenId: victim.id, scaleX: 1.22, scaleY: 0.8, dx: dir.x * 0.22, dz: dir.z * 0.22, tint: [2.2, 1.5, 1.2], ease: "outExpo" },
+          ...H({ scaleX: 1, scaleY: 1, alpha: 1, ease: "outQuad" })
+        ]
+      },
+      // slow again: everything settles as if through water
+      {
+        at: 1180,
+        dur: 760,
+        weather: [{ kind: "look", saturate: 0.75, contrast: 1.06, brightness: 0.97 }],
+        camera: { zoom: zV * 1.06, yawDelta: 6, ease: "outCubic" },
+        tokens: [{ tokenId: victim.id, scaleX: 1, scaleY: 1, dx: 0, dz: 0, tint: [1, 1, 1], ease: "inOutSine" }, ...H({ dx: 0, dz: 0, ease: "inOutSine" })]
+      },
+      { at: 1940, dur: 240, weather: null, post: { tilt: 0.6, vig: 0.55, ease: "outQuad" } }
+    ]
+  };
+}
+
+/**
+ * The dodge: a blow that missed, in slow motion. (20261216 f, more of a moment) The one who missed comes in; at the instant
+ * the blow would land everything stops for half a second — the dodger leaning out of its line, pale, the picture drained to
+ * black and white for a beat, the camera pressing in — then the camera drifts round the stopped scene, and time snaps back:
+ * the blow goes past, the dodger springs upright.
+ */
+function buildBulletDodge({ primary, secondary, aspect, customTitle, restoreCamera, tuning }) {
+  // here the selected token is the one who dodges; a target is the one who missed
+  const two = !!secondary && String(secondary.id) !== String(primary.id);
+  const dodger = primary, foe = two ? secondary : null;
+  const ax = two ? dodger.x - foe.x : 1, az = two ? dodger.z - foe.z : 0, al = Math.hypot(ax, az) || 1;
+  // the blow's line (from the one who missed to the dodger), and the step out of it to its side
+  const line = { x: ax / al, z: az / al }, side = { x: -line.z, z: line.x };
+  const lb = Math.max(0.09, tuneLetterbox(tuning, 1.3));
+  const pitch = tunePitch(27, tuning);
+  const zoom = computePortraitZoom(dodger, pitch, lb, aspect, tuning, 0.43);
+  // how far the one who missed comes: up to the dodger, never into it; then on past where the dodger stood
+  const reach = two ? clamp(al - 0.9, 0.1, 1.1) : 0;
+  const F = (o) => (foe ? [{ tokenId: foe.id, ...o }] : []);
+  const lean = { dx: side.x * 0.42, dz: side.z * 0.42, scaleX: 0.82, scaleY: 1.06 };
+
+  return {
+    id: "bullet-dodge",
+    lockInput: true,
+    lockCamera: true,
+    hideUi: true,
+    restoreCamera,
+    restoreMs: 600,
+    letterbox: lb,
+    focusTargetId: dodger.id,
+    steps: [
+      // the blow comes: the picture goes cold, the camera closes on the one it is meant for
+      {
+        at: 0,
+        dur: 300,
+        weather: [{ kind: "look", saturate: 0.4, contrast: 1.16, brightness: 0.88, tint: "#0f2238", tintA: 0.22 }],
+        camera: { x: dodger.x, y: dodger.aimY, z: dodger.z, zoom: zoom * 1.1, pitch, ease: "outCubic" },
+        post: { tilt: 1.0, vig: 0.9, ease: "outQuad" },
+        tokens: F({ dx: -line.x * 0.2, dz: -line.z * 0.2, scaleX: 0.92, scaleY: 1.08, ease: "outQuad" })
+      },
+      { at: 300, dur: 260, tokens: [...F({ dx: line.x * reach, dz: line.z * reach, scaleX: 1.2, scaleY: 0.92, ease: "inCubic" }), { tokenId: dodger.id, ...lean, ease: "inCubic" }] },
+      // the instant (560-1100): nothing moves. One beat of black and white, the dodger pale, the camera pressed in.
+      {
+        at: 560,
+        dur: 120,
+        impact: [{ ms: 90, look: "mono" }],
+        camera: { zoom: zoom * 0.86, ease: "outExpo" },
+        post: { vig: 1.0, ease: "outQuad" },
+        radial: { opacity: 0.5, dur: 540 },
+        floatText: { tokenId: dodger.id, text: customTitle || "MISS", color: "#bfe6ff" },
+        tokens: [{ tokenId: dodger.id, ...lean, tint: [1.7, 2.0, 2.4], alpha: 0.82, ease: "outExpo" }]
+      },
+      // still stopped, the camera drifts round it (1100-1900)
+      { at: 1100, dur: 800, camera: { zoom: zoom * 0.92, yawDelta: 34, ease: "inOutSine" } },
+      // time snaps back: the blow carries on past, the dodger springs upright
+      {
+        at: 1900,
+        dur: 160,
+        weather: null,
+        shake: { intensity: 0.16, dur: 260, freq: 38, decay: 7 },
+        camera: { zoom: zoom * 1.04, ease: "outBack" },
+        post: { tilt: 0.6, vig: 0.55, ease: "outQuad" },
+        tokens: [...F({ dx: line.x * (reach + 0.5), dz: line.z * (reach + 0.5), scaleX: 1.3, scaleY: 0.88, alpha: 0.8, ease: "outExpo" }), { tokenId: dodger.id, dx: 0, dz: 0, scaleX: 1, scaleY: 1, tint: [1, 1, 1], alpha: 1, ease: "outBack" }]
+      },
+      { at: 2060, dur: 420, tokens: F({ dx: 0, dz: 0, scaleX: 1, scaleY: 1, alpha: 1, ease: "inOutSine" }) }
+    ]
+  };
+}
+
 export const PRESET_DEFINITIONS = [
   { id: "boss-entrance", group: "featured", icon: "fa-solid fa-crown", needsToken: true, nameKey: "RutzDirector.Preset.BossEntrance.Name", descKey: "RutzDirector.Preset.BossEntrance.Desc", build: buildBossEntrance },
   { id: "item-get", group: "featured", icon: "fa-solid fa-gift", needsToken: true, nameKey: "RutzDirector.Preset.ItemGet.Name", descKey: "RutzDirector.Preset.ItemGet.Desc", build: buildItemGet },
@@ -998,5 +1313,12 @@ export const PRESET_DEFINITIONS = [
   { id: "scene-flyover", group: "tour", icon: "fa-solid fa-dove", needsToken: false, nameKey: "RutzDirector.Preset.SceneFlyover.Name", descKey: "RutzDirector.Preset.SceneFlyover.Desc", build: buildSceneFlyover },
   { id: "party-rollcall", group: "tour", icon: "fa-solid fa-people-group", needsToken: false, nameKey: "RutzDirector.Preset.PartyRollcall.Name", descKey: "RutzDirector.Preset.PartyRollcall.Desc", build: buildPartyRollcall },
   { id: "dramatic-zoom", group: "tour", icon: "fa-solid fa-crosshairs", needsToken: true, nameKey: "RutzDirector.Preset.DramaticZoom.Name", descKey: "RutzDirector.Preset.DramaticZoom.Desc", build: buildDramaticZoom },
-  { id: "comic-fall", group: "tour", icon: "fa-solid fa-face-dizzy", needsToken: true, nameKey: "RutzDirector.Preset.ComicFall.Name", descKey: "RutzDirector.Preset.ComicFall.Desc", build: buildComicFall }
+  { id: "comic-fall", group: "tour", icon: "fa-solid fa-face-dizzy", needsToken: true, nameKey: "RutzDirector.Preset.ComicFall.Name", descKey: "RutzDirector.Preset.ComicFall.Desc", build: buildComicFall },
+
+  // (20261216) what the camera and the clock do
+  { id: "impact-frame", group: "feel", icon: "fa-solid fa-circle-half-stroke", needsToken: true, nameKey: "RutzDirector.Preset.ImpactFrame.Name", descKey: "RutzDirector.Preset.ImpactFrame.Desc", build: buildImpactFrame },
+  { id: "hit-stop", group: "feel", icon: "fa-solid fa-pause", needsToken: true, nameKey: "RutzDirector.Preset.HitStop.Name", descKey: "RutzDirector.Preset.HitStop.Desc", build: buildHitStop },
+  { id: "speed-ramp", group: "feel", icon: "fa-solid fa-forward-fast", needsToken: true, nameKey: "RutzDirector.Preset.SpeedRamp.Name", descKey: "RutzDirector.Preset.SpeedRamp.Desc", build: buildSpeedRamp },
+  { id: "bullet-dodge", group: "feel", icon: "fa-solid fa-wind", needsToken: true, nameKey: "RutzDirector.Preset.BulletDodge.Name", descKey: "RutzDirector.Preset.BulletDodge.Desc", build: buildBulletDodge },
+  { id: "focus-pull", group: "feel", icon: "fa-solid fa-bullseye", needsToken: true, nameKey: "RutzDirector.Preset.FocusPull.Name", descKey: "RutzDirector.Preset.FocusPull.Desc", build: buildFocusPull }
 ];

@@ -30,6 +30,10 @@
       "TextSmaller": "Smaller text",
       "TextBigger": "Bigger text",
       "TabAuto": "Auto",
+      "TabSettings": "Settings",
+      "BannerToggle": "Banner text",
+      "SetPlay": "Playback",
+      "SetMisc": "Other",
       "AutoOn": "Play cinematics on dice rolls",
       "AutoNeedsStage": "Needs Cinematic Stage (crit cut-ins) turned on",
       "AutoNat20": "On a natural 20",
@@ -56,8 +60,10 @@
       "TuneLetterbox": "Letterbox",
       "GroupFeatured": "Featured & Loot",
       "GroupCombat": "Combat & Fantasy FX",
+      "GroupFeel": "Impact & Camera Feel",
       "GroupTour": "Tours & Comedy",
       "EmotesHeading": "Head Emote Bubbles (No camera lock)",
+      "WheelHint": "Hold {key}: emote wheel",
       "EmoteTextPlaceholder": "Optional speech bubble text",
       "EmoteImgPlaceholder": "Optional image meme path / URL",
       "PickImage": "Pick",
@@ -151,6 +157,26 @@
       "ComicFall": {
         "Name": "Comic Fall",
         "Desc": "Skull bubble + 3D tip-over & pop-up"
+      },
+      "ImpactFrame": {
+        "Name": "Impact Frame",
+        "Desc": "Push-in + the hit as two ink frames"
+      },
+      "HitStop": {
+        "Name": "Hit Stop",
+        "Desc": "Lunge + freeze on contact + release"
+      },
+      "SpeedRamp": {
+        "Name": "Speed Ramp",
+        "Desc": "Slow wind-up + instant dash + slow end"
+      },
+      "BulletDodge": {
+        "Name": "Slow-mo Dodge",
+        "Desc": "Cold slow-mo orbit round a missed blow"
+      },
+      "FocusPull": {
+        "Name": "Focus Pull",
+        "Desc": "Quiet: blur to sharp, token to target"
       }
     },
     "Rarity": {
@@ -188,6 +214,12 @@
       "SceneOverview": "Battlefield",
       "Focus": "LOCKED ON",
       "Standoff": "FATED DUEL"
+    },
+    "Keybind": {
+      "EmoteWheel": {
+        "Name": "Emote wheel (hold)",
+        "Hint": "Hold, move toward an emote, release."
+      }
     }
   }
 }

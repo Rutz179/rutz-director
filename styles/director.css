@@ -49,6 +49,12 @@
   border-top: 1px solid rgba(201, 162, 74, 0.22);
 }
 
+/* (20261216) impact frames: the view's canvases drawn as ink for a moment (a class on the view's root while a frame
+   lasts; the filters are director-engine.js IMPACT_LOOKS; over the view's own colour look for those frames) */
+.rd-impact-ink canvas { filter: grayscale(1) contrast(3.4) brightness(1.2) !important; }
+.rd-impact-negative canvas { filter: invert(1) grayscale(1) contrast(2.8) !important; }
+.rd-impact-mono canvas { filter: grayscale(1) contrast(1.5) !important; }
+
 .rd-flash {
   position: absolute;
   inset: 0;
@@ -457,7 +463,13 @@
 
 .rd-tab-btn {
   appearance: none;
-  height: calc(28px * var(--rd-z));
+  /* at least 28px; a label too long for its third of the dock (narrow dock, longer translation) wraps inside the tab instead of spilling out */
+  height: auto;
+  min-height: calc(28px * var(--rd-z));
+  padding: calc(2px * var(--rd-z)) calc(4px * var(--rd-z));
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
   border-radius: 6px;
   border: 1px solid rgba(255, 235, 190, 0.18);
   background: rgba(34, 36, 46, 0.85);
@@ -814,7 +826,12 @@
 
 .rd-action-btn {
   flex: 1;
-  height: calc(28px * var(--rd-z));
+  /* grows (2 lines) when the dock is made narrow, instead of the label spilling out */
+  height: auto;
+  min-height: calc(28px * var(--rd-z));
+  padding: calc(2px * var(--rd-z)) calc(6px * var(--rd-z));
+  line-height: 1.15;
+  text-wrap: balance;
   border-radius: 6px;
   border: 1px solid rgba(255, 235, 190, 0.22);
   background: rgba(42, 43, 55, 0.95);
@@ -897,3 +914,164 @@
 .rd-chip { display: inline-flex; align-items: center; gap: calc(5px * var(--rd-z)); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .rd-chip span { overflow: hidden; text-overflow: ellipsis; }
 .rd-auto-hint { font-size: calc(10px * var(--rd-z)); color: var(--rd-dim); }
+
+/* (20261216) the emote wheel (scripts/emote-wheel.mjs): on the page itself, over the view; the numbers follow WHEEL there
+   (slots 88px out and 50px wide: a ring of 236px) */
+.rd-wheel {
+  position: fixed;
+  z-index: 9990;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  font-family: "Signika", "Microsoft YaHei", system-ui, sans-serif;
+}
+.rd-wheel-ring {
+  position: absolute;
+  left: -118px;
+  top: -118px;
+  width: 236px;
+  height: 236px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 235, 190, 0.22);
+  background: radial-gradient(circle, rgba(16, 18, 25, 0) 38%, rgba(16, 18, 25, 0.72) 39%, rgba(16, 18, 25, 0.72) 99%, rgba(16, 18, 25, 0) 100%);
+}
+.rd-wheel-slot {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 235, 190, 0.25);
+  background: rgba(40, 42, 54, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  line-height: 1;
+  transition: transform 0.08s;
+}
+.rd-wheel-slot.on {
+  border: 2px solid #f0d38a;
+  background: rgba(74, 70, 60, 0.98);
+  transform: scale(1.18);
+}
+.rd-wheel-name {
+  position: absolute;
+  left: -70px;
+  top: 124px;
+  width: 140px;
+  box-sizing: border-box;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid #c9a24a;
+  background: #14161d;
+  color: #efe6d2;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* before one is picked: whose emote it will be */
+.rd-wheel-name.who {
+  border-color: rgba(255, 235, 190, 0.3);
+  color: rgba(239, 230, 210, 0.8);
+}
+.rd-wheel-hint {
+  font-size: calc(10.5px * var(--rd-z));
+  color: var(--rd-dim);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-wheel-slot { transition: none; }
+}
+
+/* (20261216 i) the dock's first screen is pictures and names. A card: the effect's picture over its name (the line that
+   describes it shows on hover). The switches, the framing sliders and the macro have a tab of their own, the gear. */
+.rd-who {
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--rd-z));
+  min-width: 0;
+}
+.rd-who .rd-target-pill { flex: 1 1 auto; min-width: 0; }
+.rd-banner-btn {
+  appearance: none;
+  flex: none;
+  width: auto;
+  height: auto;
+  line-height: 1.2;
+  padding: calc(4px * var(--rd-z)) calc(8px * var(--rd-z));
+  border-radius: 5px;
+  border: 1px solid var(--rd-line);
+  background: transparent;
+  color: var(--rd-dim);
+  font-size: calc(11.5px * var(--rd-z));
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rd-banner-btn:hover,
+.rd-banner-btn.on { color: var(--rd-gold-hi); border-color: var(--rd-gold); }
+/* (three named tabs share the width; the gear takes its own narrow column) */
+.rd-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)) calc(38px * var(--rd-z)); }
+.rd-tab-btn.rd-tab-gear span { display: none; }
+.rd-inputs[hidden] { display: none; }
+.rd-preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rd-preset-btn.rd-preset-card {
+  padding: 0;
+  gap: 0;
+  min-height: 0;
+  align-items: stretch;
+  text-align: center;
+}
+.rd-preset-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #10131b;
+  overflow: hidden;
+}
+.rd-preset-thumb > i {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(22px * var(--rd-z));
+  color: var(--rd-gold);
+  opacity: 0.8;
+}
+.rd-preset-thumb > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  display: block;
+}
+.rd-preset-card .rd-preset-name {
+  display: block;
+  padding: calc(5px * var(--rd-z)) calc(4px * var(--rd-z)) calc(6px * var(--rd-z));
+  font-size: calc(12.5px * var(--rd-z));
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rd-preset-card.active { border-color: var(--rd-gold-hi); box-shadow: 0 0 0 2px rgba(240, 211, 138, 0.35); }
+.rd-chip .rd-chip-thumb {
+  flex: none;
+  width: calc(34px * var(--rd-z));
+  height: calc(20px * var(--rd-z));
+  object-fit: cover;
+  border-radius: 3px;
+  border: 0;
+}
+.rd-chip:has(.rd-chip-thumb) > i { display: none; }
+.rd-set-head { color: var(--rd-gold); }

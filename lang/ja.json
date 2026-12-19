@@ -30,6 +30,10 @@
       "TextSmaller": "文字を小さく",
       "TextBigger": "文字を大きく",
       "TabAuto": "自動",
+      "TabSettings": "設定",
+      "BannerToggle": "バナー文",
+      "SetPlay": "再生",
+      "SetMisc": "その他",
       "AutoOn": "ダイスに合わせて自動演出",
       "AutoNeedsStage": "Cinematic Stage（クリティカル・カットイン）を有効にすると動きます",
       "AutoNat20": "出目20のとき",
@@ -56,8 +60,10 @@
       "TuneLetterbox": "上下の黒帯",
       "GroupFeatured": "目玉・アイテム",
       "GroupCombat": "戦闘・ファンタジー効果",
+      "GroupFeel": "打撃感・カメラ演出",
       "GroupTour": "見回し・コメディ",
       "EmotesHeading": "頭上の吹き出し（カメラはそのまま）",
+      "WheelHint": "{key} 長押し: エモートホイール",
       "EmoteTextPlaceholder": "吹き出しのセリフ（任意）",
       "EmoteImgPlaceholder": "画像のパス / URL（任意）",
       "PickImage": "選ぶ",
@@ -151,6 +157,26 @@
       "ComicFall": {
         "Name": "ずっこけ",
         "Desc": "ドクロの吹き出し + 転んで跳ね起きる"
+      },
+      "ImpactFrame": {
+        "Name": "インパクトフレーム",
+        "Desc": "急ズーム + 命中を白黒2コマで"
+      },
+      "HitStop": {
+        "Name": "ヒットストップ",
+        "Desc": "突進 + 命中の瞬間に静止 + 解放"
+      },
+      "SpeedRamp": {
+        "Name": "スピードランプ",
+        "Desc": "溜め + 一瞬の突進 + ゆっくり余韻"
+      },
+      "BulletDodge": {
+        "Name": "スローモーション回避",
+        "Desc": "外れた攻撃を冷たいスローで回り込む"
+      },
+      "FocusPull": {
+        "Name": "フォーカスプル",
+        "Desc": "静かにぼかし → 鮮明、対象へ"
       }
     },
     "Rarity": {
@@ -188,6 +214,12 @@
       "SceneOverview": "戦場全景",
       "Focus": "凝 視",
       "Standoff": "宿 命 の 対 峙"
+    },
+    "Keybind": {
+      "EmoteWheel": {
+        "Name": "エモートホイール(長押し)",
+        "Hint": "押したまま選ぶ方向へ動かし、離すと送信。"
+      }
     }
   }
 }
