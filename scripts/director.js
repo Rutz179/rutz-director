@@ -202,6 +202,11 @@ function stopLocal({ restoreCamera = false, restoreInstant = false } = {}) {
   return ok;
 }
 
+/** This screen's own choice (a client setting): may a cue from someone else open the Tactics View while this screen is on the 2D canvas? */
+function openHere() {
+  try { return game.settings.get(MOD, "openFromCue") === true; } catch { return false; }
+}
+
 async function handleSocket(msg) {
   if (!msg || msg.sender === game.user.id) return;
   if (msg.sceneId && canvas?.scene?.id !== msg.sceneId) return;
@@ -236,7 +241,7 @@ async function handleSocket(msg) {
     const api = getRutzApi();
     if (!api) return;
     if (!api.isOpen) {
-      if (!msg.autoOpen) return;
+      if (!msg.autoOpen || !openHere()) return;
       await ensureViewReady();
     }
     getDirectorState(api.view)?.spawnBubble(bubble);
@@ -249,7 +254,7 @@ async function handleSocket(msg) {
     if (!api) return;
     if (!api.isOpen) {
       const allowAutoOpen = msg.autoOpen ?? game.settings.get(MOD, "autoOpenOnSync");
-      if (!allowAutoOpen) return;
+      if (!allowAutoOpen || !openHere()) return;
     }
     await playCueLocal(msg.cue);
   }
@@ -1253,6 +1258,16 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: true
+  });
+
+  // each screen's own, off by default: a screen on the 2D canvas stays there when a cue arrives (on: the GM's "open for players" pulls it in)
+  game.settings.register(MOD, "openFromCue", {
+    name: "RutzDirector.Settings.OpenFromCue.Name",
+    hint: "RutzDirector.Settings.OpenFromCue.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: false
   });
 
   game.settings.register(MOD, "auto", {

@@ -9,6 +9,10 @@
         "Name": "Allow players to send emote bubbles",
         "Hint": "When enabled, players also get the emote button and compact bubble panel for tokens they own in 3D Tactics View."
       },
+      "OpenFromCue": {
+        "Name": "Open Tactics View for cues (this screen)",
+        "Hint": "On: a GM cue opens Tactics View even while you're in 2D (this computer only)."
+      },
       "AutoOpenOnSync": {
         "Name": "Auto-open Tactics View on synced cue",
         "Hint": "Automatically opens Tactics View for players currently on the 2D canvas when the GM plays a synced cutscene."
